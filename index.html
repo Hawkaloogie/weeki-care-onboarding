@@ -847,20 +847,6 @@ table.dtable{width:100%;border-collapse:collapse;min-width:560px;font-size:13.5p
 .medcard .acts,.medcard .med-actions{gap:14px}
 /* W2: the otter and its bubble never sit over a care screen or a modal */
 .mascot.on-care,.weeki-launcher.on-care{display:none !important}
-/* iPad pass 2026-12-09: the otter has its own right gutter, so it never sits over content or controls.
-   --otter-gutter is the whole right padding: the otter's right offset + its width + a small gap. */
-:root{--otter-gutter:120px}
-@media (max-width:1023px){ :root{--otter-gutter:98px} }
-@media (max-width:560px){ :root{--otter-gutter:90px} }
-#app:has(#mascot:not(.hidden):not(.on-care)) .content,
-#app:has(#weekiLauncher:not(.hidden):not(.on-care)) .content{padding-right:var(--otter-gutter)}
-/* the pun bubble lives inside that same gutter column (tall and narrow), so it never covers content */
-.weeki-pun-bubble{width:calc(var(--otter-gutter) - 18px - 14px);max-width:none;padding:8px 9px;font-size:11.5px;line-height:1.3;overflow-wrap:anywhere}
-.weeki-pun-bubble .wpb-otter{display:none}
-#weekiPunBubble .wpb-x{top:-48px;right:0}
-@media (max-width:1023px){ .weeki-pun-bubble{width:calc(var(--otter-gutter) - 12px - 14px)} }
-@media (max-width:560px){ .weeki-pun-bubble{max-width:none} }
-.dtable th,.dtable td{padding-left:7px;padding-right:7px}
 /* iPad pass 2026-12-09: 44 px tap targets, scoped to the controls design review listed */
 .search{min-height:44px}
 #idleLockMins{min-height:44px;min-width:120px}
@@ -1069,6 +1055,24 @@ button.btn-911.btn-911-sm{min-height:48px;padding:7px 14px;font-size:14px}
 #techGate .btn-sm{font-size:15px}
 #techGate .kv .k,#techGate .kv .v,#techGate .small,#techGate .tiny,#techGate .muted{font-size:15px}
 #techGate .card{max-width:none!important}
+/* iPad pass 3 2026-12-09: the otter lives in its own bottom bar. The bar spans the content column (right of the sidebar at 1024 px and up,
+   full width above the bottom nav below that), so it takes height, never content width, and nothing scrolls under the otter or its bubble. */
+:root{--otter-bar:72px;--otter-bar-left:var(--sidebar);--otter-bar-bottom:0px}
+@media (max-width:1023px){ :root{--otter-bar-left:0px;--otter-bar-bottom:calc(var(--bottomnav) + env(safe-area-inset-bottom))} }
+#app:has(#mascot:not(.hidden):not(.on-care))::after,
+#app:has(#weekiLauncher:not(.hidden):not(.on-care))::after{content:'';position:fixed;left:var(--otter-bar-left);right:0;bottom:var(--otter-bar-bottom);height:var(--otter-bar);background:var(--card);border-top:1px solid var(--line);z-index:49}
+#app:has(#mascot:not(.hidden):not(.on-care)) .main,
+#app:has(#weekiLauncher:not(.hidden):not(.on-care)) .main{padding-bottom:calc(var(--otter-bar) + var(--otter-bar-bottom))}
+.mascot{left:var(--otter-bar-left);right:0;bottom:var(--otter-bar-bottom);height:var(--otter-bar);box-sizing:border-box;padding:0 18px 0 14px;flex-direction:row;align-items:center;justify-content:flex-end;gap:10px}
+.mascot .m-otter{width:auto;height:64px;flex:none}
+.mascot .weeki-panel{position:absolute;right:12px;bottom:calc(100% + 8px)}
+.weeki-pun-bubble{position:relative;flex:0 1 auto;min-width:0;width:auto;max-width:520px;padding:6px 6px 6px 12px;font-size:13px;line-height:1.25;border-radius:14px;align-items:center;overflow-wrap:anywhere}
+.weeki-pun-bubble .wpb-otter{display:none}
+.weeki-pun-bubble .wpb-x{position:static;top:auto;right:auto;width:44px;height:44px}
+.weeki-launcher{right:18px;bottom:calc(var(--otter-bar-bottom) + (var(--otter-bar) - 52px) / 2);width:52px;height:52px}
+.h-alertrow{min-height:44px}
+#app:has(#mascot:not(.hidden):not(.on-care)) ~ #toast,
+#app:has(#weekiLauncher:not(.hidden):not(.on-care)) ~ #toast{bottom:calc(var(--otter-bar-bottom) + var(--otter-bar) + 18px)}
 </style>
 </head>
 <body>
