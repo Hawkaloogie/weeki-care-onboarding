@@ -847,6 +847,25 @@ table.dtable{width:100%;border-collapse:collapse;min-width:560px;font-size:13.5p
 .medcard .acts,.medcard .med-actions{gap:14px}
 /* W2: the otter and its bubble never sit over a care screen or a modal */
 .mascot.on-care,.weeki-launcher.on-care{display:none !important}
+/* iPad pass 2026-12-09: the otter has its own right gutter, so it never sits over content or controls.
+   --otter-gutter is the whole right padding: the otter's right offset + its width + a small gap. */
+:root{--otter-gutter:120px}
+@media (max-width:1023px){ :root{--otter-gutter:98px} }
+@media (max-width:560px){ :root{--otter-gutter:90px} }
+#app:has(#mascot:not(.hidden):not(.on-care)) .content,
+#app:has(#weekiLauncher:not(.hidden):not(.on-care)) .content{padding-right:var(--otter-gutter)}
+/* the pun bubble lives inside that same gutter column (tall and narrow), so it never covers content */
+.weeki-pun-bubble{width:calc(var(--otter-gutter) - 18px - 14px);max-width:none;padding:8px 9px;font-size:11.5px;line-height:1.3;overflow-wrap:anywhere}
+.weeki-pun-bubble .wpb-otter{display:none}
+#weekiPunBubble .wpb-x{top:-48px;right:0}
+@media (max-width:1023px){ .weeki-pun-bubble{width:calc(var(--otter-gutter) - 12px - 14px)} }
+@media (max-width:560px){ .weeki-pun-bubble{max-width:none} }
+.dtable th,.dtable td{padding-left:7px;padding-right:7px}
+/* iPad pass 2026-12-09: 44 px tap targets, scoped to the controls design review listed */
+.search{min-height:44px}
+#idleLockMins{min-height:44px;min-width:120px}
+.plancard .btn,.btn-tap{min-height:44px}
+.chip[data-doccat]{min-height:44px}
 /* W16: a toast never covers a modal, it moves to the top while one is open */
 body:has(#overlay) #toast{bottom:auto;top:14px}
 /* W11: the action row of a modal stays on screen (landscape count modal hid Record count) */
@@ -5369,7 +5388,7 @@ function viewAdmin(){
     <div class="plan-price mt12">$${sub.price}<span style="font-size:15px;color:var(--muted);font-weight:600"> / ${sub.per}</span></div>
     <div class="small muted mt4">${sub.locations} location · ${S.residents.length} resident${S.residents.length===1?'':'s'}</div>
     <div class="mt12">${sub.addons.map(a=>`<div class="row gap8" style="padding:5px 0"><span class="tick">${I.check}</span><span class="small">${esc(a)}</span></div>`).join('')}</div>
-    <button class="btn btn-brand btn-block mt12" data-nav="plans">View plans &amp; upgrade</button>
+    <button class="btn btn-brand btn-block btn-tap mt12" data-nav="plans">View plans &amp; upgrade</button>
   </div>
 
   ${backupStatusCard()}
@@ -6286,7 +6305,7 @@ function serverCodeScreen(code, o){
     <div class="infobox" style="text-align:left"><span class="wi">${I.user}</span><div class="wt">${esc(o.lead)}</div></div>
     <div class="field" style="text-align:left"><label>Support recovery code</label>
       <div id="svCode" style="font-size:21px;font-weight:800;letter-spacing:1.5px;text-align:center;padding:14px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;color:var(--ink)">${esc(code)}</div></div>
-    <label class="row gap8" style="margin-top:14px;cursor:pointer"><input type="checkbox" id="svCodeAck" style="width:26px;height:26px;flex:none"><span class="small">Ricky has written this code down.</span></label>
+    <label class="row gap8" style="margin-top:14px;cursor:pointer;min-height:44px"><input type="checkbox" id="svCodeAck" style="width:32px;height:32px;flex:none"><span class="small">Ricky has written this code down.</span></label>
     <div class="row gap8 mt16"><button class="btn btn-brand btn-block" id="svCodeDone" disabled>${esc(o.done||'Done')}</button></div>`);
   const ov=$('#overlay'); const fresh=ov.cloneNode(true); fresh.style.zIndex='200'; ov.replaceWith(fresh);   // drops the tap-outside-to-close listener
   $('#svCodeAck').onchange=(e)=>{ $('#svCodeDone').disabled=!e.target.checked; };
