@@ -10,7 +10,8 @@
 // tied to the app's own APP_VERSION, since the network-first strategy already guarantees fresh
 // content on every online load.
 // v2: the old cache may hold /api answers from before this fix; a new name makes activate() delete it.
-const CACHE_NAME = 'weeki-care-shell-v2';
+const CACHE_NS = 'wcd-onboard:';   // this demo's own cache prefix; a second demo on the same origin has another
+const CACHE_NAME = CACHE_NS + 'weeki-care-shell-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -34,7 +35,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((names) => Promise.all(names.filter((n) => n !== CACHE_NAME).map((n) => caches.delete(n))))
+      .then((names) => Promise.all(names.filter((n) => n.startsWith(CACHE_NS) && n !== CACHE_NAME).map((n) => caches.delete(n))))
       .then(() => self.clients.claim())
   );
 });

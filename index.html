@@ -1331,6 +1331,7 @@ function pickMascot(hr){
    diverge again (that already caused one real gap this session: empty-state
    crash fixes that existed only in the field-test copy until ported back).
    ========================================================================= */
+const DEMO_NAMESPACE = 'wcd-onboard';   // saved-data prefix for this public demo (storage keys, photo database); see build notes
 const SEEDED_DEMO_DATA = false;   // demo build: true (populated cast) · field-test build: false (empty)
 // 2026-09-05: a fixed device PIN in source is exactly what review exploited
 // ("typed 1234 (it is in the source)") — the demo build now generates a random PIN (and a real
@@ -1951,7 +1952,7 @@ if(navigator.storage && navigator.storage.persist){
 /* =========================================================================
    STATE STORE (localStorage)
    ========================================================================= */
-const KEY='weeki-care-v1';
+const KEY='wcd-onboard:weeki-care-v1';
 let S;
 const clone = o => JSON.parse(JSON.stringify(o));
 function load(){
@@ -2026,7 +2027,7 @@ function load(){
   // the normal defaults: otter visible, puns on).
   if(!S._migratedWeekiPrefs){
     try{
-      const LEGACY_WEEKI_HIDDEN_KEY='weeki-hidden', LEGACY_WEEKI_PUNS_KEY='weeki-puns-login';
+      const LEGACY_WEEKI_HIDDEN_KEY='wcd-onboard:weeki-hidden', LEGACY_WEEKI_PUNS_KEY='wcd-onboard:weeki-puns-login';
       const me = S.me && S.staff ? S.staff.find(s=>s.id===S.me) : null;
       if(me){
         if(localStorage.getItem(LEGACY_WEEKI_HIDDEN_KEY)==='1' && typeof me.prefWeekiHidden!=='boolean') me.prefWeekiHidden=true;
@@ -2319,8 +2320,8 @@ Object.values(Store).forEach(grp=>{ if(grp && typeof grp==='object') Object.keys
    - 422 narcotic_witness_online_only and narcotic_witness_ineligible, and a 403 "locked", each get
      their own plain message.
    ========================================================================= */
-const OUTBOX_KEY = 'weeki-outbox-v1';
-const PIN_PURGE_KEY = 'weeki-pin-purge-v1';
+const OUTBOX_KEY = 'wcd-onboard:weeki-outbox-v1';
+const PIN_PURGE_KEY = 'wcd-onboard:weeki-pin-purge-v1';
 // A key or header name is secret when any word in it is one of these (split on _ - . space and camelCase):
 // verifier_pin, new_pin, outgoing_pin, pinCode, X-Witness-Pin, otp, recovery_code, passcode, secret, password.
 const SECRET_WORDS = new Set(['pin','pins','pincode','otp','passcode','passphrase','recovery','secret','password','passwd']);
@@ -2695,7 +2696,7 @@ const ServerAdapter = {
    and waiver controlled doses, shift-change counts and the admin PIN-alert card write to it. Everything else (vitals, notes,
    incidents, I&O, tasks, documents) is still local to this tablet in this build, and Home says so.
    ========================================================================= */
-const SERVER_CFG_KEY='weeki-server-config';
+const SERVER_CFG_KEY='wcd-onboard:weeki-server-config';
 function uuid(){ try{ if(crypto.randomUUID) return crypto.randomUUID(); }catch(e){} const h=[...Array(16)].map(()=>Math.floor(Math.random()*256)); h[6]=(h[6]&15)|64; h[8]=(h[8]&63)|128; const x=h.map(b=>b.toString(16).padStart(2,'0')).join(''); return `${x.slice(0,8)}-${x.slice(8,12)}-${x.slice(12,16)}-${x.slice(16,20)}-${x.slice(20)}`; }
 const SV_COLORS=['#2563EB','#4F46E5','#B45309','#C7373C','#0F766E','#7C3AED','#BE185D','#0369A1'];
 const SV_ROLE={admin:'Administrator', nurse:'Nurse · DON', caregiver:'Caregiver', med_tech:'Med Tech'};
@@ -3184,7 +3185,7 @@ const TECH_RECORD = {id:TECH_ID, name:TECH_NAME, role:TECH_ROLE, tech:true, init
 const techEnabled = () => TECH_PIN.algorithm==='pbkdf2-sha256' && Number.isInteger(TECH_PIN.iterations) && TECH_PIN.iterations>=100000 && /^[0-9a-f]{32}$/.test(TECH_PIN.salt_hex) && /^[0-9a-f]{64}$/.test(TECH_PIN.hash_hex);
 let _techSession = false;           // in memory only: a reload always signs Tech out, nothing is persisted
 const isTech = () => _techSession === true;
-const TECH_FAIL_KEY = 'weeki_tech_fail', TECH_MAX_FAILS = 5, TECH_LOCK_MIN = 10;
+const TECH_FAIL_KEY = 'wcd-onboard:weeki_tech_fail', TECH_MAX_FAILS = 5, TECH_LOCK_MIN = 10;
 async function techPinVerify(pin){
   if(!techEnabled() || !/^\d{4}$/.test(String(pin||''))) return false;
   const bytes = TECH_PIN.salt_hex.match(/../g).map(x=>parseInt(x,16));
@@ -3684,7 +3685,7 @@ function alertBanner(){
 // W8: night staff are offered dark mode once per sign-in; the app still never switches by itself.
 function nightOfferHtml(){
   if(currentShift()!=='Night' || currentTheme()==='dark') return '';
-  try{ if(sessionStorage.getItem('weeki-night-offer')==='no') return ''; }catch(e){}
+  try{ if(sessionStorage.getItem('wcd-onboard:weeki-night-offer')==='no') return ''; }catch(e){}
   return `<div class="nightoffer" id="nightOffer"><div class="nt">${I.moon} Night shift. Switch to night mode?</div><button class="btn btn-soft" data-act="nightoffer-yes" type="button">Switch</button><button class="btn btn-ghost" data-act="nightoffer-no" type="button">Not now</button></div>`;
 }
 // W13: the shift-change count had no Home shortcut. It shows near the two handovers (6 to 9 and 18 to 21).
@@ -5597,7 +5598,7 @@ function fullAndThumb(source, sw, sh){
 }
 
 /* ---- IndexedDB: full-resolution photo bytes live here, never in `S`/localStorage ---- */
-const PHOTO_DB_NAME='weeki_photos_v1', PHOTO_DB_VERSION=1, PHOTO_STORE='fulls';
+const PHOTO_DB_NAME='wcd-onboard:weeki_photos_v1', PHOTO_DB_VERSION=1, PHOTO_STORE='fulls';
 let _photoDbPromise=null;
 function openPhotoDb(){
   if(_photoDbPromise) return _photoDbPromise;
@@ -7612,8 +7613,8 @@ function handleAct(act,ds){
   else if(act==='overrideack') ackOverrideAlert(ds.aid);
   else if(act==='theme') toggleTheme();
   else if(act==='restabmore'){ resMore=!resMore; render(); }
-  else if(act==='nightoffer-yes'){ try{ sessionStorage.setItem('weeki-night-offer','no'); }catch(e){} toggleTheme(); render(); }
-  else if(act==='nightoffer-no'){ try{ sessionStorage.setItem('weeki-night-offer','no'); }catch(e){} render(); }
+  else if(act==='nightoffer-yes'){ try{ sessionStorage.setItem('wcd-onboard:weeki-night-offer','no'); }catch(e){} toggleTheme(); render(); }
+  else if(act==='nightoffer-no'){ try{ sessionStorage.setItem('wcd-onboard:weeki-night-offer','no'); }catch(e){} render(); }
   else if(act==='weekitoggle') toggleWeekiHidden();
   else if(act==='punstoggle') toggleWeekiPuns();
   else if(act==='taskalarms') toggleTaskAlarms();
@@ -7665,7 +7666,7 @@ function handleAct(act,ds){
 }
 
 /* ---------- Theme (day default, opt-in night) ---------- */
-const THEME_KEY='weeki-theme';
+const THEME_KEY='wcd-onboard:weeki-theme';
 // default is ALWAYS day on first load — we never read prefers-color-scheme; only an explicit
 // prior toggle (persisted as 'dark') switches to night.
 function currentTheme(){ return localStorage.getItem(THEME_KEY)==='dark'?'dark':'day'; }
@@ -7878,7 +7879,7 @@ function showStaffPinSetupGate(s){
 // In-app recovery: an admin with no staff PIN and nobody else to provision one uses the facility
 // recovery code (the same one shown once during onboarding / device-PIN setup) to set their own
 // sign-in PIN directly, without wiping the device.
-const REC_MAX_ATTEMPTS = 5, REC_LOCK_MINUTES = 15, REC_ATTEMPTS_KEY = 'weekiRecAttempts', REC_LOCK_UNTIL_KEY = 'weekiRecLockUntil';
+const REC_MAX_ATTEMPTS = 5, REC_LOCK_MINUTES = 15, REC_ATTEMPTS_KEY = 'wcd-onboard:weekiRecAttempts', REC_LOCK_UNTIL_KEY = 'wcd-onboard:weekiRecLockUntil';
 function recoveryLockRemainingMs(){ try{ const u=Number(localStorage.getItem(REC_LOCK_UNTIL_KEY)||0); return Math.max(0, u-Date.now()); }catch(e){ return 0; } }
 function recoveryRecordFailure(){
   try{
@@ -8639,7 +8640,7 @@ async function completePinSetupOnly(pin, recoveryCode){
    after OSR_PIN_MAX_ATTEMPTS wrong attempts; recovery via the code shown
    once during onboarding, stored alongside the PIN in pinConfig().
    ========================================================================= */
-const OSR_PIN_SESSION_KEY = 'weekiOsrPinOk';
+const OSR_PIN_SESSION_KEY = 'wcd-onboard:weekiOsrPinOk';
 // 2026-09-06: the acting staff identity is proven per-tab, in sessionStorage, not
 // trusted straight off S.me in localStorage. localStorage is shared across every tab on the
 // device and survives a crash or an OS-killed PWA with no unload event ever firing -- review
@@ -8648,14 +8649,14 @@ const OSR_PIN_SESSION_KEY = 'weekiOsrPinOk';
 // itself authenticated, so a second tab, a freshly relaunched crashed tab, or a dead-battery
 // restart all land back on the staff PIN gate no matter what S.me still says. bootApp() below is
 // the one place this is read; every place that sets or clears S.me keeps this in lockstep.
-const WEEKI_STAFF_SESSION_KEY = 'weekiStaffSessionId';
+const WEEKI_STAFF_SESSION_KEY = 'wcd-onboard:weekiStaffSessionId';
 function setStaffSessionId(id){ try{ sessionStorage.setItem(WEEKI_STAFF_SESSION_KEY, id); }catch(e){} }
 function clearStaffSessionId(){ try{ sessionStorage.removeItem(WEEKI_STAFF_SESSION_KEY); }catch(e){} }
 function staffSessionId(){ try{ return sessionStorage.getItem(WEEKI_STAFF_SESSION_KEY); }catch(e){ return null; } }
 const OSR_PIN_MAX_ATTEMPTS = 5;
-const OSR_PIN_ATTEMPTS_KEY = 'weekiOsrPinAttempts';
-const OSR_PIN_LOCKED_KEY = 'weekiOsrPinLocked';
-const OSR_PIN_CONFIG_KEY = 'weekiOsrPinConfig';
+const OSR_PIN_ATTEMPTS_KEY = 'wcd-onboard:weekiOsrPinAttempts';
+const OSR_PIN_LOCKED_KEY = 'wcd-onboard:weekiOsrPinLocked';
+const OSR_PIN_CONFIG_KEY = 'wcd-onboard:weekiOsrPinConfig';
 
 function pinConfig(){ try{ return JSON.parse(localStorage.getItem(OSR_PIN_CONFIG_KEY)); }catch(e){ return null; } }
 // A config is "configured" whether it's the new hashed shape (pinHash) or a not-yet-migrated
@@ -8788,7 +8789,7 @@ async function provisionDemoStaffPins(){
 // clearly-named key so a login screen can remind whoever is testing the demo what the random
 // device PIN turned out to be, without that value ever being a hardcoded literal in source.
 // Never written and never read in the field-test (real-facility) build.
-const DEMO_CREDS_KEY='weeki-demo-creds-v1';
+const DEMO_CREDS_KEY='wcd-onboard:weeki-demo-creds-v1';
 function saveDemoCredsForDisplay(devicePin){
   if(!SEEDED_DEMO_DATA) return;
   try{ localStorage.setItem(DEMO_CREDS_KEY, JSON.stringify({devicePin, staffPins:DEMO_STAFF_PINS})); }catch(e){}
@@ -8983,7 +8984,7 @@ const WEEKI_PUNS = [
 // tablets, since app state itself isn't synced device-to-device yet (the server is
 // not wired into this file -- see the design notes). One-time migration of the old device-wide value
 // happens in load() (WEEKI_PUNS_KEY legacy key removed there).
-const WEEKI_PUN_SESSION='weeki-pun-shown';          // sessionStorage: once-per-login guard (kept per-device on purpose -- "already saw a pun this session" is a session fact, not a preference)
+const WEEKI_PUN_SESSION='wcd-onboard:weeki-pun-shown';          // sessionStorage: once-per-login guard (kept per-device on purpose -- "already saw a pun this session" is a session fact, not a preference)
 function weekiPunsOn(){ const s=staff(S.me); return !(s && s.prefWeekiPunsOff===true); }   // default ON
 function toggleWeekiPuns(){
   const s=staff(S.me); if(!s) return;
@@ -9093,7 +9094,7 @@ function initMascot(){
 }
 
 /* ===== TASK ALARMS (self-contained; demo scope — fires while the app is open, no background push) ===== */
-const TASK_ALARM_KEY='weeki-task-alarms';
+const TASK_ALARM_KEY='wcd-onboard:weeki-task-alarms';
 let _taskAlarmTimer=null, _firedTaskAlarms=new Set(), _audioCtx=null;
 const _alarmSessionStart=Date.now();
 function taskAlarmsOn(){ return localStorage.getItem(TASK_ALARM_KEY)==='1'; }
